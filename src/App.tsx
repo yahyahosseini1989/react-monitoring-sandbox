@@ -1,25 +1,19 @@
 import { useState } from "react";
-import type { Project } from "./types/project";
+import { useProjects } from "./hooks/useProjects";
 import { ProjectCard } from "./components/ProjectCard";
 
-// داده‌های آزمایشی اولیه
-const INITIAL_PROJECTS: Project[] = [
-  { id: 1, name: 'سرویس احراز هویت', status: 'online', responseTime: 120 },
-  { id: 2, name: 'درگاه پرداخت', status: 'offline', responseTime: 0 },
-  { id: 3, name: 'سرویس نوتیفیکیشن', status: 'warning', responseTime: 850 },
-];
-
 export function App () {
-  const [projects] = useState<Project[]>(INITIAL_PROJECTS)
+  const { projects, isLoading } = useProjects()
   const [showOnlyOffline, setShowOnlyOffline] = useState<boolean>(false)
 
-  const filteredProjects = showOnlyOffline
-    ? projects.filter((project) => project.status === 'offline')
-    : projects
-
+  const filteredProjects = showOnlyOffline ? projects.filter((project) => project.status === 'offline') : projects
+  if (isLoading) {
+    return <p style={{ textAlign: 'center', marginTop: '40px' }}>در حال دریافت وضعیت سرویس‌ها...</p>;
+  }
+  
   return (
     <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto' }}>
-      <h3>پنل مانیتورینگ پروژه‌ها</h3>
+      <h1>پنل مانیتورینگ پروژه‌ها</h1>
 
       <button
         onClick={() => setShowOnlyOffline(!showOnlyOffline)}
@@ -34,7 +28,7 @@ export function App () {
         ))}
       </div>
     </div>
-  )
+  );
 }
 
 export default App;
